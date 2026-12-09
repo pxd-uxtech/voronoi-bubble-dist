@@ -18,7 +18,7 @@ v2.0 기준 전체 API 레퍼런스입니다. v1에서 올라오는 경우 [MIGR
 ## 로드하기
 
 ```
-https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.1/dist/voronoi-bubble.standalone.js
+https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js
 ```
 
 
@@ -26,14 +26,14 @@ https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.1/dist/voronoi-b
 
 ```javascript
 import { VoronoiBubble, showVoronoiPopup }
-  from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.1/dist/voronoi-bubble.standalone.js';
+  from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js';
 ```
 
 Observable에서는 동적 import를 씁니다.
 
 ```javascript
 {
-  const m = await import("https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.1/dist/voronoi-bubble.standalone.js");
+  const m = await import("https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js");
   VoronoiBubble = m.VoronoiBubble;
   showVoronoiPopup = m.showVoronoiPopup;
   return m;
@@ -43,7 +43,7 @@ Observable에서는 동적 import를 씁니다.
 ### `<script>` 태그 (UMD, `file://`에서도 동작)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.1/dist/voronoi-bubble.standalone.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.umd.js"></script>
 <script>
   const { VoronoiBubble, showVoronoiPopup } = VoronoiBubbleModule;
 </script>
@@ -188,7 +188,7 @@ document.getElementById('chart').appendChild(svg);
 | `showGroupLabel` | `boolean` | `false` | depth-1 그룹 라벨 표시 |
 | `showPercent` | `boolean` | `false` | 그룹 라벨 안에 비율(`34%`)을 함께 표시. 명시적 `renderGroupLabel`이 있으면 그쪽이 우선 |
 | `labelMode` | `'show'\|'faded'\|'hidden'` | `'faded'` | depth-3 라벨과 셀 테두리의 불투명도 (1 / 0.6 / 0) |
-| `underLabel` | `boolean` | `false` | depth-3 라벨을 셀 중심 아래쪽에 배치 |
+| `underLabel` | `boolean` | `false` | depth-3 라벨의 초기 위치를 아래쪽으로 지정. DOM 측정 후에는 실제 라벨·수치 블록을 셀 중심에 맞추고 헤딩과 충돌할 때만 이동 |
 | `ratioLimit` | `number` | `0` | 전체 대비 비율이 이 값 미만인 depth-2·3 라벨을 숨김 (0~1) |
 | `fontScale` | `number` | `1` | 라벨 폰트 추가 배율. 폰트는 기본적으로 캔버스 면적에 맞춰 자동 정규화됩니다(기준 1200×900, 계수 `√(W×H/1,080,000)`) — 작은 캔버스로 렌더해도 글자가 셀과 함께 줄어듭니다. 이 옵션은 그 위에 곱해지는 수동 미세조정 값입니다 |
 | `groupLabelScale` | `number` | `1.1` | depth-1(group) 라벨 폰트 배율. 커스텀 렌더러의 `ctx.fontSize`에도 반영됩니다 |

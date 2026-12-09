@@ -505,10 +505,6 @@ class LabelAdjuster {
     } = options;
     const d3 = this.d3;
 
-    // A block pushed outside its own cell reads worse than a small overlap, so
-    // leaving the polygon costs more than any near-miss collision.
-    const OUTSIDE_CELL_PENALTY = 120;
-
     setTimeout(() => {
       const svg = d3.select(treemap);
 
@@ -603,14 +599,31 @@ class LabelAdjuster {
       const node = element.node();
       if (!node) return;
       const anchor = anchorOf(element);
+      const baseFont = parseFloat(element.attr("data-base-font-em"));
+      if (Number.isFinite(baseFont)) {
+        element.style("font-size", `${baseFont}em`);
+      }
+      // A transform origin is not the centre of painted text: wrapping and
+      // font metrics move its bbox to the right/below that origin. Start real
+      // group/subgroup labels at their measured centre, before dodging others.
+      // Custom foreignObjects retain the positions supplied by their renderer;
+      // items are centred together with their value in placeItemBlock().
+      const site = element.datum()?.polygon?.site;
+      if (node.tagName !== "foreignObject" &&
+          !node.classList.contains("vb-item-label") &&
+          !node.classList.contains("vb-item-value") &&
+          Number.isFinite(site?.x) && Number.isFinite(site?.y)) {
+        const raw = rawBox(element);
+        if (raw) {
+          anchor.x = site.x - raw.x - raw.width / 2;
+          anchor.y = site.y - raw.y - raw.height / 2;
+          element.attr("data-anchor-x", anchor.x).attr("data-anchor-y", anchor.y);
+        }
+      }
       if (node.tagName === "foreignObject") {
         element.attr("x", anchor.x).attr("y", anchor.y);
       } else {
         setTranslate(element, anchor.x, anchor.y);
-      }
-      const baseFont = parseFloat(element.attr("data-base-font-em"));
-      if (Number.isFinite(baseFont)) {
-        element.style("font-size", `${baseFont}em`);
       }
     }
 
@@ -1147,21 +1160,42 @@ class LabelAdjuster {
      * @returns {Object} { dx, dy }
      */
     function findBlockMove(block, polygon, obstacles, budget) {
-      if (totalOverlap(block, obstacles) === 0) return { dx: 0, dy: 0 };
+      if (totalOverlap(block, obstacles) === 0 &&
+          (!polygon || boxFitsPolygon(block, polygon))) return { dx: 0, dy: 0 };
 
       let best = { dx: 0, dy: 0 };
       let bestScore = Infinity;
-      blockMoveCandidates(budget).forEach(({ dx, dy }) => {
+      let bestOverlap = Infinity;
+      const consider = ({ dx, dy }) => {
         const moved = shiftBox(block, dx, dy);
-        const outside =
-          polygon && boxFitsPolygon(moved, polygon) ? 0 : OUTSIDE_CELL_PENALTY;
-        const score =
-          totalOverlap(moved, obstacles) + outside + Math.hypot(dx, dy) * 0.5;
-        if (score < bestScore - 1e-9) {
+        // Containment is a constraint, not a cheap penalty that a large
+        // heading overlap can outweigh. If no position fits, keep the centre.
+        if (polygon && !boxFitsPolygon(moved, polygon)) return;
+        const overlap = totalOverlap(moved, obstacles);
+        const score = overlap + Math.hypot(dx, dy) * 0.5;
+        // A genuinely clear position beats a small remaining collision even
+        // when reaching it takes a few more pixels.
+        if ((overlap === 0 && bestOverlap > 0) ||
+            ((overlap === 0) === (bestOverlap === 0) && score < bestScore - 1e-9)) {
           bestScore = score;
+          bestOverlap = overlap;
           best = { dx, dy };
         }
-      });
+      };
+      blockMoveCandidates(budget).forEach(consider);
+      if (bestOverlap > 0) {
+        // Eight radial rays can miss a free corridor along a sloping edge:
+        // e.g. a small horizontal nudge plus a larger vertical one. Search a
+        // bounded 2-D grid only when the cheap radial pass cannot clear it.
+        const step = Math.max(3, budget / 12);
+        const count = Math.floor(budget / step);
+        for (let xi = -count; xi <= count; xi += 1) {
+          for (let yi = -count; yi <= count; yi += 1) {
+            const dx = xi * step, dy = yi * step;
+            if (Math.hypot(dx, dy) <= budget + 1e-9) consider({ dx, dy });
+          }
+        }
+      }
       return best;
     }
 
@@ -1312,33 +1346,61 @@ class LabelAdjuster {
       const labelAnchor = anchorOf(label);
       const labelRaw = rawBox(label);
       const labelBox = labelRaw ? boxAt(labelRaw, labelAnchor.x, labelAnchor.y) : null;
+      const localLabelBox = labelRaw ? boxAt(labelRaw, 0, 0) : null;
 
       // The value always sits directly under the label's last line, centred on
       // it — measured, so it holds for any wrap depth and any font size.
       let valuePos = null;
       let valueBox = null;
+      let localValueBox = null;
+      let valueOffset = null;
       if (value) {
         const valueRaw = rawBox(value);
         if (valueRaw) {
           if (labelBox && labelVisible) {
             const gap = Math.max(1.5, valueRaw.height * valueGapRatio);
-            valuePos = {
-              x: labelBox.x - (valueRaw.x + valueRaw.width / 2),
-              y: labelBox.y + labelBox.height / 2 + gap - valueRaw.y
+            valueOffset = {
+              x: localLabelBox.x - (valueRaw.x + valueRaw.width / 2),
+              y: localLabelBox.y + localLabelBox.height / 2 + gap - valueRaw.y
             };
+            valuePos = { x: labelAnchor.x + valueOffset.x, y: labelAnchor.y + valueOffset.y };
           } else {
             const valueAnchor = anchorOf(value);
             valuePos = { x: valueAnchor.x, y: valueAnchor.y };
+            valueOffset = { x: 0, y: 0 };
           }
           valueBox = boxAt(valueRaw, valuePos.x, valuePos.y);
+          localValueBox = boxAt(valueRaw, valueOffset.x, valueOffset.y);
         }
       }
 
-      const block = unionBox(
+      let block = unionBox(
         labelVisible ? labelBox : null,
         valueVisible ? valueBox : null
       );
       if (!block) return null;
+
+      // Centre the *visible block*, not its SVG baseline/left edge. This also
+      // removes the unconditional underLabel drop when there is no heading at
+      // this leaf's centre. Actual heading collisions are handled below.
+      const site = data?.polygon?.site;
+      if (Number.isFinite(site?.x) && Number.isFinite(site?.y)) {
+        const localBlock = unionBox(
+          labelVisible ? localLabelBox : null,
+          valueVisible ? localValueBox : null
+        );
+        // Derive from local geometry every time, rather than accumulating a
+        // previous translation (even its floating-point rounding error).
+        labelAnchor.x = site.x - localBlock.x;
+        labelAnchor.y = site.y - localBlock.y;
+        label.attr("data-anchor-x", labelAnchor.x).attr("data-anchor-y", labelAnchor.y);
+        if (value && valuePos) {
+          valuePos.x = labelAnchor.x + valueOffset.x;
+          valuePos.y = labelAnchor.y + valueOffset.y;
+          value.attr("data-anchor-x", valuePos.x).attr("data-anchor-y", valuePos.y);
+        }
+        block = { ...localBlock, x: site.x, y: site.y };
+      }
 
       const move = findBlockMove(
         block,

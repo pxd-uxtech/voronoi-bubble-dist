@@ -19,13 +19,30 @@ VoronoiBubble은 보로노이 트리맵을 쉽게, 의미 위치까지 반영해
 - **반응형 SVG** — `viewBox` 기반이라 컨테이너 폭에 맞춰 CSS만으로 확대·축소됩니다. JS 리사이즈 계산이 없습니다.
 - **커스텀 HTML 라벨** — `renderGroupLabel` / `renderSubgroupLabel`이 HTML 문자열을 받아 `foreignObject`로 그립니다.
 
+## 보고서 컬러맵 프리셋
+
+```javascript
+const svg = new VoronoiBubble().render(rows, { colors: 'editorial' });
+const swatches = VoronoiBubble.PALETTES.editorial;
+```
+
+| 이름 | 프리셋 | 색 구성 |
+|---|---|---|
+| 에디토리얼 | `editorial` | 민트·라임·블루·코랄·옐로·라벤더 |
+| 포레스트 | `forest` | 그린·옐로·민트·스카이블루·피치·라벤더 |
+| 코스탈 | `coastal` | 아쿠아·민트·블루·옐로·라벤더·피치 |
+| 선셋 | `clay` | 황토·라임·피치·아쿠아·핑크·라벤더 |
+| 라벤더 | `lavender` | 블루·핑크·라벤더·민트·옐로·피치 |
+
+각 프리셋은 AI 저널리즘 해커톤 보고서와 같은 순서의 6색입니다. `VoronoiBubble.PALETTES`에서 배열을 읽어 팔레트 선택기를 만들거나 `groupColors`에 고정 배정할 수도 있습니다. 기본 `pastel`과 기존 명화 프리셋은 유지합니다.
+
 ## Quick Start
 
 ```html
 <div id="chart"></div>
 
 <script type="module">
-  import { VoronoiBubble, VoronoiBubbleHelpers } from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js';
+  import { VoronoiBubble, VoronoiBubbleHelpers } from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js';
 
   const data = [
     { group: '긍정', subgroup: '배송', item: '배송이 빨라요',   size: 30 },
@@ -65,7 +82,7 @@ VoronoiBubble은 보로노이 트리맵을 쉽게, 의미 위치까지 반영해
 ## CDN
 
 ```
-https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js
+https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js
 ```
 
 

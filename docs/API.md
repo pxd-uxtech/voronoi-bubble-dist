@@ -18,7 +18,7 @@ v2.0 기준 전체 API 레퍼런스입니다. v1에서 올라오는 경우 [MIGR
 ## 로드하기
 
 ```
-https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js
+https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js
 ```
 
 
@@ -26,14 +26,14 @@ https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-b
 
 ```javascript
 import { VoronoiBubble, showVoronoiPopup }
-  from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js';
+  from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js';
 ```
 
 Observable에서는 동적 import를 씁니다.
 
 ```javascript
 {
-  const m = await import("https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js");
+  const m = await import("https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js");
   VoronoiBubble = m.VoronoiBubble;
   showVoronoiPopup = m.showVoronoiPopup;
   return m;
@@ -43,7 +43,7 @@ Observable에서는 동적 import를 씁니다.
 ### `<script>` 태그 (UMD, `file://`에서도 동작)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.umd.js"></script>
 <script>
   const { VoronoiBubble, showVoronoiPopup } = VoronoiBubbleModule;
 </script>
@@ -202,6 +202,8 @@ document.getElementById('chart').appendChild(svg);
 `subgroup` 라벨은 문장이 아니라 짧은 heading으로 쓰는 것을 권장합니다. 한글은 5어절 이내, 영어는 5단어 이내가 가장 안정적입니다. 긴 설명은 `description`, `summary`, `review` 같은 별도 필드에 보존하고 popup/tooltip에서 보여주세요. 기본 depth-2 라벨은 셀 폭에 맞춰 줄바꿈되고, 줄 수는 셀 높이가 허용하는 만큼(최대 6줄) 늘어나 긴 라벨도 가능한 한 온전히 표시됩니다. 그래도 담기지 않으면 마지막 줄에 말줄임표가 붙습니다. 예전처럼 두 줄로 묶고 싶다면 `subgroupLabelMaxLines: 2`를 지정하세요.
 
 ### 색상
+
+보고서 6색 프리셋: `editorial`, `forest`, `coastal`, `clay`(선셋), `lavender`. `colors: 'editorial'`로 선택하고 `VoronoiBubble.PALETTES.editorial`로 색 배열을 읽습니다. 기본 파스텔과 명화 프리셋도 유지합니다.
 
 | 옵션 | 타입 | 기본값 | 설명 |
 |---|---|---|---|

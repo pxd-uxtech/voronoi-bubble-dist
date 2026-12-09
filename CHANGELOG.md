@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-09
+
+### Added
+
+- 해커톤 보고서의 6색 컬러맵 5종을 `colors` 프리셋으로 추가: `editorial`, `forest`, `coastal`, `clay`(선셋), `lavender`. 기존 기본 팔레트와 그룹별 색 지정은 유지한다.
+
 ## [2.4.2] - 2026-12-09
 
 ### Fixed

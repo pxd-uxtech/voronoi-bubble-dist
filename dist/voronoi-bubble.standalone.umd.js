@@ -28977,6 +28977,12 @@ svg.vb-hover-enabled .vb-cell[data-depth="3"]:hover {
       return {
         // 기본: 107색 파스텔 그라데이션 풀
         pastel: VoronoiBubble.DEFAULT_COLORS,
+        // Six-color report palettes, preserving the hackathon report's order.
+        editorial: ['#95dace', '#bada95', '#99c4e7', '#eeb3aa', '#e8ce8c', '#c3b2e6'],
+        forest: ['#b5da95', '#ebda9b', '#95dac1', '#a0cbe1', '#ecbfa1', '#c9b4e4'],
+        coastal: ['#95d0da', '#99dbce', '#96c1ea', '#ead396', '#bcaeea', '#eebcaa'],
+        clay: ['#e7c588', '#b5da95', '#eab096', '#95d3da', '#e6b2c7', '#c3b3e5'],
+        lavender: ['#aac7ee', '#e8b0d0', '#bcadeb', '#95dac9', '#ebd699', '#eebdaa'],
         // 반 고흐, 별이 빛나는 밤 — 파랑 가족 + 금색 악센트
         starryNight: "#99c3ff,#f1e084,#97b9fb,#fbcf75,#9fcfff,#aacaa0,#b6d7fd,#e0c483,#c4e1fe,#98b2dc".split(","),
         // 모네, 수련 — 초록 가족 + 분홍·보라 악센트

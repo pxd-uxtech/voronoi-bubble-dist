@@ -15,11 +15,31 @@ This makes it especially useful for qualitative data maps from reviews, surveys,
 - **Three-level Voronoi treemap**: `group` (depth 1) -> `subgroup` (depth 2) -> `item` (depth 3), with separate labels and pebble-style outlines for upper levels.
 - **Tidy-style flat rows**: render `{ group, subgroup, item, size }[]` directly. Use `levels` and `value` when your column names differ.
 - **Easy colors and sentiment colormaps**: use `colors: "waterLilies"` for built-in palette presets, set `groupColors` for direct group colors, or use `sentiment: "score"` to map numeric ratings to a red-yellow-green diverging palette.
+
 - **Positioning hints and readable labels**: use `positions` for depth-aware relative placement, or `VoronoiBubbleHelpers.createGridPositions()` for a stable grid order. Default label adjustment reduces overlap inside cell boundaries.
 - **Popups and hover callbacks**: `onClick` with `showVoronoiPopup` works without extra CSS; `onHover` and `onSubgroupLabelHover` let you attach custom tooltips.
 - **Responsive SVG**: generated charts use `viewBox`, `width: 100%`, and `height: auto`.
 - **Reproducible layouts**: the same `seedRandom` gives the same layout.
 - **Custom HTML labels**: `renderGroupLabel` and `renderSubgroupLabel` can return HTML rendered through `foreignObject`.
+
+## Report color palettes
+
+Use a report palette by name:
+
+```javascript
+const svg = new VoronoiBubble().render(rows, { colors: 'editorial' });
+const swatches = VoronoiBubble.PALETTES.editorial;
+```
+
+| Preset | Colors |
+|---|---|
+| `editorial` | Mint, lime, blue, coral, yellow, lavender |
+| `forest` | Green, yellow, mint, sky blue, peach, lavender |
+| `coastal` | Aqua, mint, blue, yellow, lavender, peach |
+| `clay` (Sunset) | Ochre, lime, peach, aqua, pink, lavender |
+| `lavender` | Blue, pink, lavender, mint, yellow, peach |
+
+Each contains the same six colors in the same order as the AI Journalism Hackathon report. Read the arrays to build a palette picker or use them with `groupColors` for stable group assignments. The default `pastel` palette and the existing art palettes remain available.
 
 ## Quick Start
 
@@ -27,7 +47,7 @@ This makes it especially useful for qualitative data maps from reviews, surveys,
 <div id="chart"></div>
 
 <script type="module">
-  import { VoronoiBubble, VoronoiBubbleHelpers } from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js';
+  import { VoronoiBubble, VoronoiBubbleHelpers } from 'https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js';
 
   const data = [
     { group: 'Positive', subgroup: 'Delivery', item: 'Fast delivery', size: 30, score: 5 },
@@ -74,7 +94,7 @@ Use `subgroup` as a short heading, preferably five words or fewer. Put longer ex
 ## CDN
 
 ```text
-https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.4.2/dist/voronoi-bubble.standalone.js
+https://cdn.jsdelivr.net/gh/pxd-uxtech/voronoi-bubble-dist@v2.5.0/dist/voronoi-bubble.standalone.js
 ```
 
 | Situation | File | Loading style |
